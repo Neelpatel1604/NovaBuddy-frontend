@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
+import type { Components } from "react-markdown";
 import { useChat } from "@/hooks/useChat";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,43 @@ import { Send, Sparkles, User, Loader2, MessageSquare } from "lucide-react";
 interface ChatInterfaceProps {
   lectureId: string;
 }
+
+const markdownComponents: Components = {
+  p: ({ children }) => <p className="mb-2 last:mb-0 leading-relaxed">{children}</p>,
+  ul: ({ children }) => <ul className="mb-2 list-disc list-inside space-y-0.5 pl-1">{children}</ul>,
+  ol: ({ children }) => <ol className="mb-2 list-decimal list-inside space-y-0.5 pl-1">{children}</ol>,
+  li: ({ children }) => <li className="leading-relaxed">{children}</li>,
+  strong: ({ children }) => <strong className="font-semibold text-foreground">{children}</strong>,
+  a: ({ href, children }) => (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="text-primary underline hover:opacity-90">
+      {children}
+    </a>
+  ),
+  h1: ({ children }) => <h1 className="text-base font-semibold mt-3 mb-1 first:mt-0">{children}</h1>,
+  h2: ({ children }) => <h2 className="text-sm font-semibold mt-3 mb-1 first:mt-0">{children}</h2>,
+  h3: ({ children }) => <h3 className="text-sm font-medium mt-2 mb-0.5">{children}</h3>,
+  blockquote: ({ children }) => (
+    <blockquote className="border-l-2 border-primary/50 pl-3 my-2 text-muted-foreground italic">
+      {children}
+    </blockquote>
+  ),
+  pre: ({ children }) => (
+    <pre className="mb-2 overflow-x-auto rounded-lg bg-black/40 p-3 text-xs leading-relaxed">
+      {children}
+    </pre>
+  ),
+  code: ({ className, children }) => {
+    const isInline = !className;
+    if (isInline) {
+      return (
+        <code className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-xs">
+          {children}
+        </code>
+      );
+    }
+    return <code className="font-mono text-xs">{children}</code>;
+  },
+};
 
 export default function ChatInterface({ lectureId }: ChatInterfaceProps) {
   const { messages, loading, sending, send } = useChat(lectureId);
@@ -87,18 +125,20 @@ export default function ChatInterface({ lectureId }: ChatInterfaceProps) {
                 </Avatar>
 
                 <div
-                  className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ${
+                  className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm ${
                     msg.role === "user"
                       ? "bg-primary text-primary-foreground rounded-br-md"
-                      : "bg-muted rounded-bl-md"
+                      : "bg-muted/80 text-foreground rounded-bl-md border border-border/50 shadow-sm"
                   }`}
                 >
                   {msg.role === "assistant" ? (
-                    <div className="prose prose-invert prose-sm max-w-none">
-                      <ReactMarkdown>{msg.content}</ReactMarkdown>
+                    <div className="chat-response text-muted-foreground [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+                      <ReactMarkdown components={markdownComponents}>
+                        {msg.content}
+                      </ReactMarkdown>
                     </div>
                   ) : (
-                    <p>{msg.content}</p>
+                    <p className="leading-relaxed whitespace-pre-wrap wrap-break-word">{msg.content}</p>
                   )}
                 </div>
               </div>

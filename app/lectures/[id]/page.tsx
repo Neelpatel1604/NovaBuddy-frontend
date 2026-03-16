@@ -126,7 +126,7 @@ export default function LectureDetailPage({
                 This usually takes 30–60 seconds.
               </p>
             </div>
-            <Button variant="outline" onClick={load}>
+            <Button variant="outline" onClick={() => load()}>
               Refresh
             </Button>
           </div>
