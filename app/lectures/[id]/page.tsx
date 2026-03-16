@@ -31,12 +31,12 @@ export default function LectureDetailPage({
   const [lecture, setLecture] = useState<Lecture | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (silent = false) => {
     try {
       const data = await getLecture(id);
       setLecture(data);
     } catch {
-      toast.error("Failed to load lecture");
+      if (!silent) toast.error("Failed to load lecture");
     } finally {
       setLoading(false);
     }
@@ -45,6 +45,12 @@ export default function LectureDetailPage({
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    if (lecture?.status !== "processing") return;
+    const interval = setInterval(() => load(true), 5000);
+    return () => clearInterval(interval);
+  }, [lecture?.status, load]);
 
   async function handleDelete() {
     if (!confirm("Delete this lecture? This cannot be undone.")) return;

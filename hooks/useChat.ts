@@ -1,47 +1,34 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { getChatHistory, sendChatMessage } from "@/lib/api";
+import { useCallback, useState } from "react";
+import { sendChatMessage } from "@/lib/api";
 import type { ChatMessage } from "@/types";
 
 export function useChat(lectureId: string) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
-
-  const loadHistory = useCallback(async () => {
-    try {
-      const history = await getChatHistory(lectureId);
-      setMessages(history);
-    } catch {
-      // fresh chat — no history yet
-    } finally {
-      setLoading(false);
-    }
-  }, [lectureId]);
-
-  useEffect(() => {
-    loadHistory();
-  }, [loadHistory]);
 
   const send = useCallback(
     async (text: string) => {
-      const optimistic: ChatMessage = {
-        id: `temp-${Date.now()}`,
+      const userMsg: ChatMessage = {
+        id: `user-${Date.now()}`,
         role: "user",
         content: text,
         createdAt: new Date().toISOString(),
       };
-      setMessages((prev) => [...prev, optimistic]);
+      setMessages((prev) => [...prev, userMsg]);
       setSending(true);
 
       try {
-        const reply = await sendChatMessage(lectureId, text);
-        setMessages((prev) => [
-          ...prev.filter((m) => m.id !== optimistic.id),
-          { ...optimistic, id: reply.id ? `user-${reply.id}` : optimistic.id },
-          reply,
-        ]);
+        const history = messages.map((m) => ({ role: m.role, content: m.content }));
+        const replyText = await sendChatMessage(lectureId, text, history);
+        const assistantMsg: ChatMessage = {
+          id: `ai-${Date.now()}`,
+          role: "assistant",
+          content: replyText,
+          createdAt: new Date().toISOString(),
+        };
+        setMessages((prev) => [...prev, assistantMsg]);
       } catch {
         setMessages((prev) => [
           ...prev,
@@ -56,8 +43,8 @@ export function useChat(lectureId: string) {
         setSending(false);
       }
     },
-    [lectureId]
+    [lectureId, messages]
   );
 
-  return { messages, loading, sending, send };
+  return { messages, loading: false, sending, send };
 }

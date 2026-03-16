@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useAuth } from "@/components/auth/AuthContext";
 import { getLectures } from "@/lib/api";
 import type { Lecture } from "@/types";
 import LectureCard from "@/components/lecture/LectureCard";
@@ -8,15 +9,26 @@ import UploadButton from "@/components/lecture/UploadButton";
 import { Loader2, BookOpen } from "lucide-react";
 
 export default function DashboardPage() {
+  const { user } = useAuth();
   const [lectures, setLectures] = useState<Lecture[]>([]);
   const [loading, setLoading] = useState(true);
+  const userId = user?.userId;
 
   useEffect(() => {
     getLectures()
-      .then(setLectures)
-      .catch(() => {})
+      .then((data) => setLectures(Array.isArray(data) ? data : []))
+      .catch(async () => {
+        if (!userId) return;
+        try {
+          const res = await fetch(`/api/documents?userId=${encodeURIComponent(userId)}`);
+          const data = await res.json();
+          setLectures(Array.isArray(data) ? data : data?.lectures ?? []);
+        } catch {
+          setLectures([]);
+        }
+      })
       .finally(() => setLoading(false));
-  }, []);
+  }, [userId]);
 
   return (
     <div className="mx-auto max-w-5xl px-4 sm:px-6 py-8">
@@ -47,8 +59,11 @@ export default function DashboardPage() {
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
-          {lectures.map((lecture) => (
-            <LectureCard key={lecture.id} lecture={lecture} />
+          {lectures.filter(Boolean).map((lecture, i) => (
+            <LectureCard
+              key={lecture!.id ?? (lecture as { lectureId?: string }).lectureId ?? i}
+              lecture={lecture!}
+            />
           ))}
         </div>
       )}

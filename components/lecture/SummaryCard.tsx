@@ -35,12 +35,8 @@ export default function SummaryCard({
             <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wide">
               Key Concepts
             </p>
-            <div className="flex flex-wrap gap-2">
-              {keyConcepts.map((concept) => (
-                <Badge key={concept} variant="secondary">
-                  {concept}
-                </Badge>
-              ))}
+            <div className="prose prose-invert prose-sm max-w-none">
+              <ReactMarkdown>{keyConcepts.join("\n")}</ReactMarkdown>
             </div>
           </div>
         )}

@@ -17,6 +17,7 @@ export interface QuizQuestion {
   options: string[];
   correctIndex: number;
   explanation: string;
+  type?: "mcq" | "short_answer";
 }
 
 export interface ChatMessage {
@@ -27,8 +28,7 @@ export interface ChatMessage {
 }
 
 export interface UploadPresignedResponse {
-  uploadUrl: string;
-  fileKey: string;
+  url: string;
   lectureId: string;
 }
 

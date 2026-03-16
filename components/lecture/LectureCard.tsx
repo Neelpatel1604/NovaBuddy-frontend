@@ -32,9 +32,17 @@ const STATUS_BADGE: Record<
   error: { label: "Error", variant: "destructive" },
 };
 
+const DEFAULT_BADGE = { label: "Ready", variant: "success" as const };
+
+function formatDate(value: string | number | undefined): string {
+  if (value == null || value === "") return "—";
+  const d = new Date(typeof value === "number" ? value : value);
+  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString();
+}
+
 export default function LectureCard({ lecture }: { lecture: Lecture }) {
-  const Icon = FILE_ICONS[lecture.fileType] ?? FileText;
-  const badge = STATUS_BADGE[lecture.status];
+  const Icon = FILE_ICONS[lecture.fileType ?? "pdf"] ?? FileText;
+  const badge = STATUS_BADGE[lecture.status] ?? DEFAULT_BADGE;
 
   return (
     <motion.div
@@ -59,10 +67,13 @@ export default function LectureCard({ lecture }: { lecture: Lecture }) {
                 {lecture.title}
               </h3>
               <p className="text-xs text-muted-foreground mt-1">
-                {new Date(lecture.createdAt).toLocaleDateString()}
+                {formatDate(
+                lecture.createdAt ??
+                (lecture as { uploadTimestamp?: string }).uploadTimestamp
+              )}
               </p>
             </div>
-            <Badge variant={badge.variant}>{badge.label}</Badge>
+            <Badge variant={badge?.variant ?? "secondary"}>{badge?.label ?? "—"}</Badge>
           </CardContent>
         </Card>
       </Link>

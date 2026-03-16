@@ -5,7 +5,7 @@ import type { QuizQuestion } from "@/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { Input } from "@/components/ui/input";
 import { CheckCircle2, XCircle, HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +15,7 @@ interface QuizCardProps {
 
 export default function QuizCard({ questions }: QuizCardProps) {
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [shortAnswers, setShortAnswers] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
 
   function selectAnswer(questionId: string, optionIndex: number) {
@@ -26,14 +27,30 @@ export default function QuizCard({ questions }: QuizCardProps) {
     setSubmitted(true);
   }
 
+  function setShortAnswer(questionId: string, value: string) {
+    if (submitted) return;
+    setShortAnswers((prev) => ({ ...prev, [questionId]: value }));
+  }
+
   function handleReset() {
     setAnswers({});
+    setShortAnswers({});
     setSubmitted(false);
   }
 
+  function shortAnswerMatch(q: QuizQuestion): boolean {
+    const user = (shortAnswers[q.id] ?? "").trim().toLowerCase();
+    const correct = (q.options[q.correctIndex] ?? "").trim().toLowerCase();
+    if (!user || !correct) return false;
+    return user === correct || correct.includes(user) || user.includes(correct);
+  }
+
+  const mcqQuestions = questions.filter((q) => q.type !== "short_answer");
+  const mcqAnswered = mcqQuestions.every((q) => answers[q.id] !== undefined);
   const score = submitted
-    ? questions.filter((q) => answers[q.id] === q.correctIndex).length
+    ? mcqQuestions.filter((q) => answers[q.id] === q.correctIndex).length
     : 0;
+  const scoreTotal = mcqQuestions.length;
 
   return (
     <Card>
@@ -44,14 +61,18 @@ export default function QuizCard({ questions }: QuizCardProps) {
             Quiz
           </CardTitle>
           {submitted && (
-            <Badge variant={score === questions.length ? "success" : "secondary"}>
-              {score}/{questions.length}
+            <Badge
+              variant={
+                scoreTotal > 0 && score === scoreTotal ? "success" : "secondary"
+              }
+            >
+              {scoreTotal > 0 ? `${score}/${scoreTotal}` : "—"}
             </Badge>
           )}
         </div>
       </CardHeader>
       <CardContent>
-        <ScrollArea className="max-h-[500px]">
+        <div className="max-h-[500px] overflow-y-auto">
           <div className="space-y-6">
             {questions.map((q, qi) => {
               const selected = answers[q.id];
@@ -61,11 +82,49 @@ export default function QuizCard({ questions }: QuizCardProps) {
                 selected !== undefined &&
                 selected !== q.correctIndex;
 
+              const isShortAnswer = q.type === "short_answer";
+
               return (
                 <div key={q.id} className="space-y-3">
                   <p className="text-sm font-medium">
                     {qi + 1}. {q.question}
                   </p>
+                  {isShortAnswer ? (
+                    <div className="rounded-lg border border-border bg-muted/30 px-4 py-3 space-y-2">
+                      {submitted ? (
+                        <div className="space-y-2">
+                          <p className="text-sm">
+                            Your answer:{" "}
+                            <span
+                              className={cn(
+                                shortAnswerMatch(q)
+                                  ? "text-success font-medium"
+                                  : "text-muted-foreground"
+                              )}
+                            >
+                              {shortAnswers[q.id] || "(blank)"}
+                            </span>
+                          </p>
+                          {!shortAnswerMatch(q) && (
+                            <p className="text-sm text-success font-medium">
+                              Correct: {q.options[q.correctIndex] ?? "—"}
+                            </p>
+                          )}
+                          <p className="text-xs text-muted-foreground">
+                            {q.explanation}
+                          </p>
+                        </div>
+                      ) : (
+                        <Input
+                          placeholder="Type your answer…"
+                          value={shortAnswers[q.id] ?? ""}
+                          onChange={(e) => setShortAnswer(q.id, e.target.value)}
+                          disabled={submitted}
+                          className="w-full"
+                        />
+                      )}
+                    </div>
+                  ) : (
                   <div className="grid gap-2">
                     {q.options.map((opt, oi) => {
                       const isSelected = selected === oi;
@@ -111,7 +170,8 @@ export default function QuizCard({ questions }: QuizCardProps) {
                       );
                     })}
                   </div>
-                  {submitted && (isCorrect || isWrong) && (
+                  )}
+                  {!isShortAnswer && submitted && (isCorrect || isWrong) && (
                     <p className="text-xs text-muted-foreground pl-1">
                       {q.explanation}
                     </p>
@@ -120,14 +180,14 @@ export default function QuizCard({ questions }: QuizCardProps) {
               );
             })}
           </div>
-        </ScrollArea>
+        </div>
 
         <div className="mt-4 flex gap-2">
           {!submitted ? (
             <Button
               className="w-full"
               onClick={handleSubmit}
-              disabled={Object.keys(answers).length !== questions.length}
+              disabled={mcqQuestions.length > 0 && !mcqAnswered}
             >
               Check Answers
             </Button>
