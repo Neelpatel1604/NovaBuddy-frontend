@@ -11,7 +11,11 @@ export async function GET(req: NextRequest) {
   if (!userId) {
     return NextResponse.json({ error: "userId required" }, { status: 400 });
   }
-  if (!bucket || !process.env.AWS_ACCESS_KEY_ID || !process.env.AWS_SECRET_ACCESS_KEY) {
+  if (
+    !bucket ||
+    !process.env.NEXT_PUBLIC_AWS_ACCESS_KEY_ID ||
+    !process.env.NEXT_PUBLIC_AWS_SECRET_ACCESS_KEY
+  ) {
     return NextResponse.json({ error: "AWS not configured" }, { status: 500 });
   }
 
@@ -19,8 +23,8 @@ export async function GET(req: NextRequest) {
     const client = new S3Client({
       region,
       credentials: {
-        accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-        secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+        accessKeyId: process.env.NEXT_PUBLIC_AWS_ACCESS_KEY_ID!,
+        secretAccessKey: process.env.NEXT_PUBLIC_AWS_SECRET_ACCESS_KEY!,
       },
     });
 
