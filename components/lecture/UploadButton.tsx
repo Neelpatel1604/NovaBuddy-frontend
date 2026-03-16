@@ -15,7 +15,7 @@ import {
 import { Progress } from "@/components/ui/progress";
 import { Plus, Upload, Loader2 } from "lucide-react";
 
-const ACCEPTED = ".pdf,.jpg,.jpeg,.png,.mp4,.mp3,.webm,.mov,.wav,.m4a,.pptx,.ppt,.docx,.doc,.txt,.md";
+const ACCEPTED = ".pdf,.docx,.doc,.pptx,.ppt,.txt,.md";
 
 export default function UploadButton() {
   const [open, setOpen] = useState(false);
@@ -40,10 +40,10 @@ export default function UploadButton() {
       await uploadFileToS3(url, file, file.name, setProgress);
       await startLectureProcess(lectureId, file.name);
 
-      toast.success("Upload complete! Processing with Nova AI…");
+      toast.success("Upload complete! Your lecture is now processing.");
       setOpen(false);
       setFile(null);
-      router.push(`/lectures/${lectureId}`);
+      router.refresh();
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Upload failed. Try again."
@@ -69,7 +69,7 @@ export default function UploadButton() {
           <DialogHeader>
             <DialogTitle>Upload a lecture</DialogTitle>
             <DialogDescription>
-              PDF, images, video (MP4/WebM), audio (MP3/WAV), PowerPoint, Word, or text — up to 100 MB.
+              PDF, Word (DOC/DOCX), PowerPoint (PPT/PPTX), or text — up to 100 MB.
             </DialogDescription>
           </DialogHeader>
 

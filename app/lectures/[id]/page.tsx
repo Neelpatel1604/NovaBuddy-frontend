@@ -2,6 +2,7 @@
 
 import { use, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/components/auth/AuthContext";
 import { getLecture, deleteLecture } from "@/lib/api";
 import type { Lecture } from "@/types";
 import { toast } from "sonner";
@@ -28,6 +29,7 @@ export default function LectureDetailPage({
 }) {
   const { id } = use(params);
   const router = useRouter();
+  const { user } = useAuth();
   const [lecture, setLecture] = useState<Lecture | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -145,7 +147,7 @@ export default function LectureDetailPage({
               </TabsTrigger>
             </TabsList>
 
-            <TabsContent value="summary" className="mt-4">
+            <TabsContent value="summary" className="mt-4 space-y-4">
               {lecture.summary ? (
                 <SummaryCard
                   summary={lecture.summary}

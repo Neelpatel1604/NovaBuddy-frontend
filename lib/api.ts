@@ -31,7 +31,6 @@ function normalizeLectureListItem(raw: Record<string, unknown>): Lecture {
   const status = raw.hasSummary ? "ready" : "processing";
   return {
     id: lectureId,
-    lectureId,
     title,
     fileName: title,
     fileType: ["pdf","jpg","png","mp4","mp3"].includes(fileType) ? fileType as Lecture["fileType"] : "pdf",
@@ -187,15 +186,6 @@ export async function uploadFileToS3(
       }
     },
   });
-}
-
-// ── Audio (text-to-speech) ───────────────────────────────────
-// POST /lectures/{id}/video → { url, expiresIn, cached }
-export async function getLectureAudioUrl(
-  lectureId: string
-): Promise<{ url: string; expiresIn: number; cached: boolean }> {
-  const { data } = await client.post(`${API_V1}/lectures/${lectureId}/video`);
-  return data;
 }
 
 // ── Chat ────────────────────────────────────────────────────
