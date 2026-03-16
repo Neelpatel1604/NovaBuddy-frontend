@@ -6,6 +6,8 @@ import SignInForm from "./SignInForm";
 import SignUpForm from "./SignUpForm";
 import ConfirmCodeForm from "./ConfirmCodeForm";
 import ForgotPasswordForm from "./ForgotPasswordForm";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Sparkles } from "lucide-react";
 
 export type AuthMode =
   | "signIn"
@@ -27,14 +29,6 @@ export default function AuthPage() {
     setMode("confirmSignUp");
   }
 
-  function handleConfirmed() {
-    setMode("signIn");
-  }
-
-  function handleResetComplete() {
-    setMode("signIn");
-  }
-
   const titles: Record<AuthMode, string> = {
     signIn: "Welcome back",
     signUp: "Create your account",
@@ -43,48 +37,51 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-gray-50 dark:bg-gray-950">
+    <div className="min-h-screen flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold tracking-tight">
-            Nova Buddy
-          </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            {titles[mode]}
-          </p>
+          <div className="inline-flex items-center gap-2 mb-2">
+            <Sparkles className="h-8 w-8 text-primary" />
+            <h1 className="text-3xl font-bold tracking-tight font-[family-name:var(--font-space-grotesk)]">
+              NovaBuddy
+            </h1>
+          </div>
+          <p className="text-sm text-muted-foreground">{titles[mode]}</p>
         </div>
 
-        <div className="bg-white dark:bg-gray-900 rounded-xl shadow-lg border border-gray-200 dark:border-gray-800 p-6">
-          {mode === "signIn" && (
-            <SignInForm
-              onSuccess={handleSignInSuccess}
-              onSwitchToSignUp={() => setMode("signUp")}
-              onSwitchToForgotPassword={() => setMode("forgotPassword")}
-            />
-          )}
-
-          {mode === "signUp" && (
-            <SignUpForm
-              onNeedConfirmation={handleNeedConfirmation}
-              onSwitchToSignIn={() => setMode("signIn")}
-            />
-          )}
-
-          {mode === "confirmSignUp" && (
-            <ConfirmCodeForm
-              email={confirmEmail}
-              onConfirmed={handleConfirmed}
-              onSwitchToSignIn={() => setMode("signIn")}
-            />
-          )}
-
-          {mode === "forgotPassword" && (
-            <ForgotPasswordForm
-              onResetComplete={handleResetComplete}
-              onSwitchToSignIn={() => setMode("signIn")}
-            />
-          )}
-        </div>
+        <Card className="border-border/50 bg-card/80 backdrop-blur-sm">
+          <CardHeader className="pb-4">
+            <CardTitle className="sr-only">{titles[mode]}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {mode === "signIn" && (
+              <SignInForm
+                onSuccess={handleSignInSuccess}
+                onSwitchToSignUp={() => setMode("signUp")}
+                onSwitchToForgotPassword={() => setMode("forgotPassword")}
+              />
+            )}
+            {mode === "signUp" && (
+              <SignUpForm
+                onNeedConfirmation={handleNeedConfirmation}
+                onSwitchToSignIn={() => setMode("signIn")}
+              />
+            )}
+            {mode === "confirmSignUp" && (
+              <ConfirmCodeForm
+                email={confirmEmail}
+                onConfirmed={() => setMode("signIn")}
+                onSwitchToSignIn={() => setMode("signIn")}
+              />
+            )}
+            {mode === "forgotPassword" && (
+              <ForgotPasswordForm
+                onResetComplete={() => setMode("signIn")}
+                onSwitchToSignIn={() => setMode("signIn")}
+              />
+            )}
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Space_Grotesk } from "next/font/google";
+import { Toaster } from "sonner";
 import Providers from "@/components/auth/Providers";
 import "./globals.css";
 
@@ -13,9 +15,15 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
+  subsets: ["latin"],
+});
+
 export const metadata: Metadata = {
-  title: "Nova Buddy",
-  description: "Nova Buddy — AI-powered companion",
+  title: "NovaBuddy — AI Study Companion",
+  description:
+    "Turn any lecture into your personal AI study buddy. Powered by Amazon Nova.",
 };
 
 export default function RootLayout({
@@ -24,11 +32,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} antialiased`}
       >
         <Providers>{children}</Providers>
+        <Toaster
+          theme="dark"
+          position="bottom-right"
+          toastOptions={{
+            style: {
+              background: "#1E293B",
+              border: "1px solid #334155",
+              color: "#F1F5F9",
+            },
+          }}
+        />
       </body>
     </html>
   );

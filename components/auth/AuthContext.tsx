@@ -13,7 +13,6 @@ import {
   getCurrentUser,
   getUserAttributes,
   signOut as authSignOut,
-  isProfileComplete,
 } from "@/lib/auth";
 
 interface UserInfo {
@@ -26,7 +25,6 @@ interface AuthContextValue {
   user: UserInfo | null;
   isAuthenticated: boolean;
   loading: boolean;
-  profileComplete: boolean;
   refreshUser: () => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -64,21 +62,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refreshUser().finally(() => setLoading(false));
   }, [refreshUser]);
 
-  const profileComplete = useMemo(
-    () => (user ? isProfileComplete(user.attributes) : false),
-    [user]
-  );
-
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
       isAuthenticated: !!user,
       loading,
-      profileComplete,
       refreshUser,
       logout,
     }),
-    [user, loading, profileComplete, refreshUser, logout]
+    [user, loading, refreshUser, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

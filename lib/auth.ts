@@ -10,7 +10,6 @@ import {
   getCurrentUser as amplifyGetCurrentUser,
   fetchAuthSession,
   fetchUserAttributes,
-  updateUserAttributes as amplifyUpdateUserAttributes,
   type SignInInput,
   type SignUpInput,
   type ConfirmSignUpInput,
@@ -34,19 +33,12 @@ export async function signIn(email: string, password: string) {
   return amplifySignIn({ username: email, password });
 }
 
-export async function signUp(
-  email: string,
-  password: string,
-  attributes?: Record<string, string>
-) {
+export async function signUp(email: string, password: string) {
   const input: SignUpInput = {
     username: email,
     password,
     options: {
-      userAttributes: {
-        email,
-        ...attributes,
-      },
+      userAttributes: { email },
     },
   };
   return amplifySignUp(input);
@@ -103,24 +95,3 @@ export async function getUserAttributes() {
   return fetchUserAttributes();
 }
 
-export async function updateUserAttributes(
-  attributes: Record<string, string>
-) {
-  const userAttributes: Record<string, string> = {};
-  for (const [key, value] of Object.entries(attributes)) {
-    userAttributes[key] = value;
-  }
-  return amplifyUpdateUserAttributes({
-    userAttributes,
-  });
-}
-
-export function isProfileComplete(
-  attributes: Record<string, string | undefined>
-): boolean {
-  return Boolean(
-    attributes["custom:company"] &&
-      attributes["custom:role"] &&
-      attributes["custom:country"]
-  );
-}

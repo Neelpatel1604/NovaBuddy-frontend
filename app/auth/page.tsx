@@ -1,7 +1,7 @@
 import AuthPage from "@/components/auth/AuthPage";
 
 export const metadata = {
-  title: "Sign In — Nova Buddy",
+  title: "Sign In — NovaBuddy",
 };
 
 export default function AuthRoute() {
